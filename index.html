@@ -99,7 +99,7 @@
             <code class="bg-white px-2 py-0.5 rounded border border-slate-200 font-mono text-indigo-600 font-semibold select-all">library2026</code>
           </div>
           <p class="text-slate-500 leading-relaxed">
-            You can update the team password anytime inside <strong>Settings</strong> or by editing <code class="font-mono text-slate-700">DEFAULT_PASSWORD_HASH</code> in <code class="font-mono text-slate-700">index.html</code> before pushing to GitHub Pages.
+            You can update the team password anytime inside <strong>Settings</strong> or by editing <code class="font-mono text-slate-700">DEFAULT_PASSWORD</code> in <code class="font-mono text-slate-700">index.html</code> before pushing to GitHub Pages.
           </p>
         </div>
       </form>
@@ -114,30 +114,51 @@
     <!-- Top Navigation Header -->
     <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-        <!-- Brand -->
-        <div class="flex items-center gap-3">
+        <!-- Brand (Inline Editable Title & Subtitle) -->
+        <div class="flex items-center gap-3 min-w-0">
           <div class="w-9 h-9 bg-indigo-600 rounded-xl flex items-center justify-center text-white shadow-sm shrink-0">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
               <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
             </svg>
           </div>
-          <div>
-            <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Library Network Tracker</h1>
-            <p class="text-xs text-slate-500 hidden sm:block">4-Branch Project & Initiative Coordinator</p>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 group">
+              <h1
+                id="app-title-display"
+                title="Click to rename network/portal title"
+                class="text-base sm:text-lg font-bold text-slate-900 leading-tight truncate cursor-pointer hover:text-indigo-600 transition"
+              >Library Network Tracker</h1>
+              <button
+                type="button"
+                id="edit-app-title-btn"
+                title="Rename Network Title"
+                class="text-slate-400 hover:text-indigo-600 p-1 rounded-md opacity-70 group-hover:opacity-100 transition shrink-0"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                  <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                </svg>
+              </button>
+            </div>
+            <p
+              id="app-subtitle-display"
+              title="Click to edit subtitle"
+              class="text-xs text-slate-500 hidden sm:block truncate cursor-pointer hover:text-indigo-600 transition"
+            >4-Branch Project & Initiative Coordinator</p>
           </div>
         </div>
 
         <!-- Global Actions -->
-        <div class="flex items-center gap-2 sm:gap-3">
-          <!-- GitHub Sync / Export / Import Dropdown or Button -->
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+          <!-- GitHub Sync / Export / Import -->
           <button
             type="button"
             id="open-sync-modal-btn"
-            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition"
             title="Export or Import JSON for GitHub Pages"
           >
-            <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
               <polyline points="17 8 12 3 7 8"></polyline>
               <line x1="12" y1="3" x2="12" y2="15"></line>
@@ -146,12 +167,12 @@
             <span class="md:hidden">Sync</span>
           </button>
 
-          <!-- Settings (Rename Libraries / Change Password) -->
+          <!-- Settings (Rename Libraries, Names & Change Password) -->
           <button
             type="button"
             id="open-settings-btn"
-            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition"
-            title="Configure Libraries & Password"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition"
+            title="Configure Libraries, Names & Password"
           >
             <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <circle cx="12" cy="12" r="3"></circle>
@@ -239,14 +260,14 @@
 
       <!-- 4 Libraries Selector Cards / Tabs -->
       <section aria-label="Library Filter Tabs" class="space-y-3">
-        <div class="flex items-center justify-between">
-          <h2 class="text-sm font-semibold text-slate-700 uppercase tracking-wider">Filter by Library Branch</h2>
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-sm font-semibold text-slate-700 uppercase tracking-wider">Filter or Rename Library Branches (4)</h2>
           <button
             type="button"
             id="quick-rename-btn"
             class="text-xs font-medium text-indigo-600 hover:text-indigo-700 hover:underline"
           >
-            Edit Library Names
+            Manage All Names & Settings
           </button>
         </div>
         <div id="library-tabs-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
@@ -314,7 +335,7 @@
             Showing <span id="visible-count" class="font-bold text-slate-900">0</span> projects
           </p>
           <p class="text-xs text-slate-500">
-            Tip: Click a status badge to toggle <span class="text-emerald-700 font-medium">In Progress</span> / <span class="text-amber-700 font-medium">Suspended</span>
+            Tip: Click any <strong>Project Name</strong>, <strong>Person in Charge</strong>, or <strong>Status</strong> badge to edit inline
           </p>
         </div>
 
@@ -370,7 +391,7 @@
     <!-- Footer -->
     <footer class="bg-white border-t border-slate-200 py-4 px-4 sm:px-6 lg:px-8 mt-auto">
       <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-        <p>Library Network Project Tracker &bull; Hosted on GitHub Pages</p>
+        <p><span id="footer-brand-name">Library Network Project Tracker</span> &bull; Hosted on GitHub Pages</p>
         <p>Changes save automatically in your browser. Use <strong>GitHub Sync / JSON</strong> to share updates with your team.</p>
       </div>
     </footer>
@@ -440,16 +461,11 @@
             id="project-type"
             list="project-type-presets"
             required
-            placeholder="Select a category or type a custom one..."
+            placeholder="Select a category or type a new one..."
             class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none"
           />
           <datalist id="project-type-presets">
-            <option value="Cataloging & Digitization"></option>
-            <option value="Community Outreach"></option>
-            <option value="Facility Renovation"></option>
-            <option value="Collection Development"></option>
-            <option value="IT & Digital Services"></option>
-            <option value="Youth Programs"></option>
+            <!-- Populated dynamically via JS from state.projectTypes -->
           </datalist>
         </div>
 
@@ -459,10 +475,14 @@
           <input
             type="text"
             id="project-lead"
+            list="project-leads-presets"
             required
             placeholder="e.g., Sarah Jenkins"
             class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none"
           />
+          <datalist id="project-leads-presets">
+            <!-- Populated dynamically via JS from existing team leads -->
+          </datalist>
         </div>
 
         <!-- Notes -->
@@ -496,7 +516,7 @@
   </div>
 
   <!-- =====================================================================
-       4. DELETE CONFIRMATION MODAL (Custom UI, no window.confirm)
+       4. DELETE CONFIRMATION MODAL (Replaces confirm())
        ===================================================================== -->
   <div id="delete-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4">
     <div class="bg-white w-full max-w-md rounded-2xl shadow-xl border border-slate-200 p-6 space-y-4">
@@ -514,7 +534,7 @@
           </p>
         </div>
       </div>
-      <div class="flex items-center justify-end gap-3 pt-2">
+      <div class="flex items-center justify-end gap-2.5 pt-2">
         <button
           type="button"
           data-close-modal="delete-modal"
@@ -525,7 +545,7 @@
         <button
           type="button"
           id="confirm-delete-btn"
-          class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition"
+          class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white transition"
         >
           Delete Project
         </button>
@@ -534,12 +554,15 @@
   </div>
 
   <!-- =====================================================================
-       5. SETTINGS MODAL (Rename 4 Libraries & Update Password)
+       5. SETTINGS MODAL (Rename Network, 4 Libraries, Types, Leads & Password)
        ===================================================================== -->
   <div id="settings-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white w-full max-w-lg rounded-2xl shadow-xl border border-slate-200 overflow-hidden my-8">
+    <div class="bg-white w-full max-w-2xl rounded-2xl shadow-xl border border-slate-200 overflow-hidden my-8">
       <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
-        <h3 class="text-lg font-bold text-slate-900">Portal Settings</h3>
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">Workspace & Directory Settings</h3>
+          <p class="text-xs text-slate-500">Update network branding, library names, project categories, staff names, and password.</p>
+        </div>
         <button type="button" data-close-modal="settings-modal" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -548,11 +571,26 @@
         </button>
       </div>
 
-      <form id="settings-form" class="p-6 space-y-6">
-        <!-- 4 Libraries Names -->
+      <form id="settings-form" class="p-6 space-y-6 max-h-[80vh] overflow-y-auto">
+        <!-- Network Title & Subtitle -->
         <div class="space-y-3">
+          <h4 class="text-sm font-semibold text-slate-900">Portal / Network Name</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="settings-app-title" class="block text-xs font-medium text-slate-600 mb-1">Portal Title</label>
+              <input type="text" id="settings-app-title" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+            </div>
+            <div>
+              <label for="settings-app-subtitle" class="block text-xs font-medium text-slate-600 mb-1">Subtitle / Tagline</label>
+              <input type="text" id="settings-app-subtitle" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Libraries Names -->
+        <div class="space-y-3 pt-4 border-t border-slate-200">
           <h4 class="text-sm font-semibold text-slate-900">4 Library Branch Names</h4>
-          <p class="text-xs text-slate-500">Customize the names of your 4 libraries. Existing projects will automatically reflect the updated branch names.</p>
+          <p class="text-xs text-slate-500">Customize the names of your 4 libraries. Existing projects automatically reflect the updated branch names.</p>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-medium text-slate-600 mb-1">Library 1</label>
@@ -573,11 +611,50 @@
           </div>
         </div>
 
+        <!-- Manage Project Types / Categories -->
+        <div class="space-y-3 pt-4 border-t border-slate-200">
+          <div class="flex items-center justify-between">
+            <div>
+              <h4 class="text-sm font-semibold text-slate-900">Project Types / Categories</h4>
+              <p class="text-xs text-slate-500">Rename a category (updates matching projects) or add/remove categories.</p>
+            </div>
+          </div>
+          <div id="settings-types-list" class="space-y-2">
+            <!-- Dynamic inputs for existing project types -->
+          </div>
+          <div class="flex gap-2 pt-1">
+            <input
+              type="text"
+              id="new-project-type-input"
+              placeholder="Add new project type..."
+              class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
+            />
+            <button
+              type="button"
+              id="add-project-type-btn"
+              class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition shrink-0"
+            >
+              + Add Type
+            </button>
+          </div>
+        </div>
+
+        <!-- Bulk Rename People in Charge -->
+        <div class="space-y-3 pt-4 border-t border-slate-200">
+          <div>
+            <h4 class="text-sm font-semibold text-slate-900">People in Charge (Bulk Rename / Handover)</h4>
+            <p class="text-xs text-slate-500">Edit a person's name below to update it across all projects assigned to them.</p>
+          </div>
+          <div id="settings-leads-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <!-- Dynamic inputs for existing leads -->
+          </div>
+        </div>
+
         <!-- Password Update -->
         <div class="space-y-3 pt-4 border-t border-slate-200">
           <h4 class="text-sm font-semibold text-slate-900">Change Access Password</h4>
           <p class="text-xs text-slate-500">
-            Leave blank to keep your current password. Note: Updating here saves to this browser and exports in your JSON backup. To change the default password for all new visitors on GitHub Pages, update <code class="font-mono text-slate-700">DEFAULT_PASSWORD</code> in the HTML source code.
+            Leave blank to keep your current password. Note: Updating here saves to this browser and exports in your JSON backup. To change the default password for all new visitors on GitHub Pages, update <code class="font-mono text-slate-700">DEFAULT_PASSWORD</code> in <code class="font-mono text-slate-700">index.html</code>.
           </p>
           <input
             type="text"
@@ -587,7 +664,7 @@
           />
         </div>
 
-        <div class="pt-2 flex items-center justify-between gap-3 border-t border-slate-100">
+        <div class="pt-4 flex items-center justify-between gap-3 border-t border-slate-100">
           <button
             type="button"
             id="restore-demo-data-btn"
@@ -607,7 +684,7 @@
               type="submit"
               class="px-5 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition"
             >
-              Save Settings
+              Save All Changes
             </button>
           </div>
         </div>
@@ -727,11 +804,25 @@
       APP_DATA: "lib_tracker_data_v1"
     };
 
+    const DEFAULT_BRANDING = {
+      title: "Library Network Tracker",
+      subtitle: "4-Branch Project & Initiative Coordinator"
+    };
+
     const DEFAULT_LIBRARIES = [
       { id: "lib-1", name: "Central Library" },
       { id: "lib-2", name: "North Branch" },
       { id: "lib-3", name: "East Branch" },
       { id: "lib-4", name: "West Branch" }
+    ];
+
+    const DEFAULT_PROJECT_TYPES = [
+      "Cataloging & Digitization",
+      "Community Outreach",
+      "Facility Renovation",
+      "Collection Development",
+      "IT & Digital Services",
+      "Youth Programs"
     ];
 
     const SAMPLE_PROJECTS = [
@@ -823,7 +914,10 @@
      * =====================================================================
      */
     let state = {
+      appTitle: DEFAULT_BRANDING.title,
+      appSubtitle: DEFAULT_BRANDING.subtitle,
       libraries: JSON.parse(JSON.stringify(DEFAULT_LIBRARIES)),
+      projectTypes: [...DEFAULT_PROJECT_TYPES],
       projects: JSON.parse(JSON.stringify(SAMPLE_PROJECTS)),
       customPassword: null,
       selectedLibraryId: "ALL",
@@ -850,8 +944,17 @@
         const raw = localStorage.getItem(STORAGE_KEYS.APP_DATA);
         if (raw) {
           const parsed = JSON.parse(raw);
+          if (typeof parsed.appTitle === "string" && parsed.appTitle.trim()) {
+            state.appTitle = parsed.appTitle.trim();
+          }
+          if (typeof parsed.appSubtitle === "string") {
+            state.appSubtitle = parsed.appSubtitle.trim();
+          }
           if (Array.isArray(parsed.libraries) && parsed.libraries.length === 4) {
             state.libraries = parsed.libraries;
+          }
+          if (Array.isArray(parsed.projectTypes) && parsed.projectTypes.length > 0) {
+            state.projectTypes = parsed.projectTypes;
           }
           if (Array.isArray(parsed.projects)) {
             state.projects = parsed.projects;
@@ -877,8 +980,17 @@
         if (response.ok) {
           const data = await response.json();
           if (Array.isArray(data.projects)) {
+            if (typeof data.appTitle === "string" && data.appTitle.trim()) {
+              state.appTitle = data.appTitle.trim();
+            }
+            if (typeof data.appSubtitle === "string") {
+              state.appSubtitle = data.appSubtitle.trim();
+            }
             if (Array.isArray(data.libraries) && data.libraries.length === 4) {
               state.libraries = data.libraries;
+            }
+            if (Array.isArray(data.projectTypes) && data.projectTypes.length > 0) {
+              state.projectTypes = data.projectTypes;
             }
             state.projects = data.projects;
             saveStateToStorage();
@@ -892,7 +1004,10 @@
     function saveStateToStorage() {
       try {
         const payload = {
+          appTitle: state.appTitle,
+          appSubtitle: state.appSubtitle,
           libraries: state.libraries,
+          projectTypes: state.projectTypes,
           projects: state.projects,
           customPassword: state.customPassword,
           exportedAt: new Date().toISOString()
@@ -959,10 +1074,22 @@
      * =====================================================================
      */
     function renderAll() {
+      renderBranding();
       renderMetrics();
       renderLibraryTabs();
       populateFilterDropdowns();
       renderProjectsList();
+    }
+
+    function renderBranding() {
+      document.title = state.appTitle;
+      const titleEl = document.getElementById("app-title-display");
+      const subtitleEl = document.getElementById("app-subtitle-display");
+      const footerBrandEl = document.getElementById("footer-brand-name");
+
+      if (titleEl) titleEl.textContent = state.appTitle;
+      if (subtitleEl) subtitleEl.textContent = state.appSubtitle || "Click to add subtitle...";
+      if (footerBrandEl) footerBrandEl.textContent = state.appTitle;
     }
 
     function renderMetrics() {
@@ -1005,20 +1132,39 @@
 
       tabs.forEach(tab => {
         const isSelected = state.selectedLibraryId === tab.id;
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = `text-left p-3.5 rounded-2xl border transition flex flex-col justify-between gap-2 ${
+        const isBranch = tab.id !== "ALL";
+        const card = document.createElement("div");
+        card.setAttribute("role", "button");
+        card.setAttribute("tabindex", "0");
+        card.className = `text-left p-3.5 rounded-2xl border transition flex flex-col justify-between gap-2 cursor-pointer group ${
           isSelected
             ? "bg-indigo-600 text-white border-indigo-600 shadow-md ring-2 ring-indigo-600/20"
             : "bg-white text-slate-800 border-slate-200/90 hover:border-indigo-300 hover:bg-slate-50/70 shadow-xs"
         }`;
 
-        btn.innerHTML = `
-          <div class="flex items-center justify-between w-full gap-2">
-            <span class="font-semibold text-sm truncate">${escapeHtml(tab.name)}</span>
-            <span class="text-xs font-bold px-2 py-0.5 rounded-full ${
-              isSelected ? "bg-white/20 text-white" : "bg-slate-100 text-slate-700"
-            }">${tab.total}</span>
+        card.innerHTML = `
+          <div class="flex items-center justify-between w-full gap-1.5">
+            <span class="font-semibold text-sm truncate flex-1" data-lib-label="${tab.id}">${escapeHtml(tab.name)}</span>
+            <div class="flex items-center gap-1 shrink-0">
+              ${
+                isBranch
+                  ? `<button type="button" data-inline-rename-lib="${tab.id}" title="Rename ${escapeHtml(tab.name)}"
+                      class="p-1 rounded-lg transition ${
+                        isSelected
+                          ? "text-indigo-200 hover:text-white hover:bg-white/15"
+                          : "text-slate-400 hover:text-indigo-600 hover:bg-indigo-50"
+                      }">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                      </svg>
+                    </button>`
+                  : ""
+              }
+              <span class="text-xs font-bold px-2 py-0.5 rounded-full ${
+                isSelected ? "bg-white/20 text-white" : "bg-slate-100 text-slate-700"
+              }">${tab.total}</span>
+            </div>
           </div>
           <div class="flex items-center gap-3 text-xs ${isSelected ? "text-indigo-100" : "text-slate-500"}">
             <span class="inline-flex items-center gap-1">
@@ -1032,13 +1178,23 @@
           </div>
         `;
 
-        btn.addEventListener("click", () => {
+        card.addEventListener("click", e => {
+          if (e.target.closest("[data-inline-rename-lib]") || e.target.closest("input")) return;
           state.selectedLibraryId = tab.id;
           renderLibraryTabs();
           renderProjectsList();
         });
 
-        container.appendChild(btn);
+        card.addEventListener("keydown", e => {
+          if ((e.key === "Enter" || e.key === " ") && !e.target.closest("input")) {
+            e.preventDefault();
+            state.selectedLibraryId = tab.id;
+            renderLibraryTabs();
+            renderProjectsList();
+          }
+        });
+
+        container.appendChild(card);
       });
     }
 
@@ -1046,9 +1202,15 @@
       const typeFilter = document.getElementById("type-filter");
       const currentType = state.selectedType;
 
-      const uniqueTypes = Array.from(new Set(state.projects.map(p => p.type.trim()).filter(Boolean))).sort();
+      const combinedTypes = Array.from(
+        new Set([
+          ...state.projectTypes,
+          ...state.projects.map(p => p.type.trim()).filter(Boolean)
+        ])
+      ).sort();
+
       typeFilter.innerHTML = `<option value="ALL">All Project Types</option>`;
-      uniqueTypes.forEach(type => {
+      combinedTypes.forEach(type => {
         const opt = document.createElement("option");
         opt.value = type;
         opt.textContent = type;
@@ -1117,7 +1279,14 @@
         tr.className = "hover:bg-slate-50/90 transition group";
         tr.innerHTML = `
           <td class="py-4 px-5 max-w-xs">
-            <div class="font-semibold text-slate-900">${escapeHtml(project.name)}</div>
+            <div class="flex items-start gap-1.5 group/name">
+              <span
+                data-inline-edit-field="name"
+                data-project-id="${project.id}"
+                title="Click to rename project"
+                class="font-semibold text-slate-900 cursor-pointer hover:text-indigo-600 transition"
+              >${escapeHtml(project.name)}</span>
+            </div>
             ${project.notes ? `<p class="text-xs text-slate-500 mt-0.5 line-clamp-2">${escapeHtml(project.notes)}</p>` : ""}
           </td>
           <td class="py-4 px-4 whitespace-nowrap">
@@ -1126,14 +1295,24 @@
             </span>
           </td>
           <td class="py-4 px-4 whitespace-nowrap text-slate-700 text-xs font-medium">
-            ${escapeHtml(project.type)}
+            <span
+              data-inline-edit-field="type"
+              data-project-id="${project.id}"
+              title="Click to edit project type"
+              class="cursor-pointer hover:text-indigo-600 hover:underline transition"
+            >${escapeHtml(project.type)}</span>
           </td>
           <td class="py-4 px-4 whitespace-nowrap">
             <div class="flex items-center gap-2">
               <span class="w-7 h-7 rounded-full bg-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center shrink-0">
                 ${getInitials(project.lead)}
               </span>
-              <span class="text-slate-800 font-medium">${escapeHtml(project.lead)}</span>
+              <span
+                data-inline-edit-field="lead"
+                data-project-id="${project.id}"
+                title="Click to change person in charge"
+                class="text-slate-800 font-medium cursor-pointer hover:text-indigo-600 hover:underline transition"
+              >${escapeHtml(project.lead)}</span>
             </div>
           </td>
           <td class="py-4 px-4 whitespace-nowrap">
@@ -1144,7 +1323,7 @@
           </td>
           <td class="py-4 px-5 whitespace-nowrap text-right">
             <div class="inline-flex items-center gap-1">
-              <button type="button" data-edit-project="${project.id}" title="Edit Project"
+              <button type="button" data-edit-project="${project.id}" title="Edit Full Project Details"
                 class="p-2 rounded-lg text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 transition">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
@@ -1172,7 +1351,11 @@
               <span class="inline-block text-[11px] font-semibold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 mb-1">
                 ${escapeHtml(libName)}
               </span>
-              <h3 class="font-bold text-slate-900 text-sm leading-snug">${escapeHtml(project.name)}</h3>
+              <h3
+                data-inline-edit-field="name"
+                data-project-id="${project.id}"
+                class="font-bold text-slate-900 text-sm leading-snug cursor-pointer hover:text-indigo-600"
+              >${escapeHtml(project.name)}</h3>
             </div>
             <div class="shrink-0">
               ${statusBadgeHtml}
@@ -1183,8 +1366,8 @@
 
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 pt-1">
             <div class="space-y-0.5">
-              <div><span class="text-slate-400">Type:</span> <span class="font-medium text-slate-800">${escapeHtml(project.type)}</span></div>
-              <div><span class="text-slate-400">In Charge:</span> <span class="font-medium text-slate-800">${escapeHtml(project.lead)}</span></div>
+              <div><span class="text-slate-400">Type:</span> <span data-inline-edit-field="type" data-project-id="${project.id}" class="font-medium text-slate-800 cursor-pointer hover:text-indigo-600">${escapeHtml(project.type)}</span></div>
+              <div><span class="text-slate-400">In Charge:</span> <span data-inline-edit-field="lead" data-project-id="${project.id}" class="font-medium text-slate-800 cursor-pointer hover:text-indigo-600">${escapeHtml(project.lead)}</span></div>
             </div>
             <div class="flex items-center gap-1.5">
               <button type="button" data-edit-project="${project.id}"
@@ -1204,13 +1387,170 @@
 
     /**
      * =====================================================================
+     * INLINE EDITING HELPERS (Library Names, App Title, Project Fields)
+     * =====================================================================
+     */
+    function startInlineLibraryRename(libraryId) {
+      const lib = state.libraries.find(l => l.id === libraryId);
+      const labelEl = document.querySelector(`[data-lib-label="${libraryId}"]`);
+      if (!lib || !labelEl) return;
+
+      const input = document.createElement("input");
+      input.type = "text";
+      input.value = lib.name;
+      input.className = "w-full px-2 py-0.5 text-sm font-semibold rounded-lg bg-white text-slate-900 border border-indigo-400 outline-none shadow-xs";
+
+      let committed = false;
+      const commit = () => {
+        if (committed) return;
+        committed = true;
+        const newName = input.value.trim();
+        if (newName && newName !== lib.name) {
+          lib.name = newName;
+          saveStateToStorage();
+          showToast(`Renamed library to "${newName}".`, "success");
+        }
+        renderAll();
+      };
+
+      input.addEventListener("blur", commit);
+      input.addEventListener("keydown", e => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          commit();
+        } else if (e.key === "Escape") {
+          committed = true;
+          renderLibraryTabs();
+        }
+      });
+
+      labelEl.replaceWith(input);
+      input.focus();
+      input.select();
+    }
+
+    function startInlineBrandingEdit(field) {
+      const targetEl = document.getElementById(field === "title" ? "app-title-display" : "app-subtitle-display");
+      if (!targetEl) return;
+
+      const currentVal = field === "title" ? state.appTitle : state.appSubtitle;
+      const input = document.createElement("input");
+      input.type = "text";
+      input.value = currentVal;
+      input.className = field === "title"
+        ? "px-2 py-0.5 text-base sm:text-lg font-bold text-slate-900 bg-white border border-indigo-400 rounded-lg outline-none"
+        : "px-2 py-0.5 text-xs text-slate-700 bg-white border border-indigo-400 rounded-lg outline-none w-64";
+
+      let committed = false;
+      const commit = () => {
+        if (committed) return;
+        committed = true;
+        const trimmed = input.value.trim();
+        if (field === "title" && trimmed && trimmed !== state.appTitle) {
+          state.appTitle = trimmed;
+          saveStateToStorage();
+          showToast("Updated portal title.", "success");
+        } else if (field === "subtitle" && trimmed !== state.appSubtitle) {
+          state.appSubtitle = trimmed;
+          saveStateToStorage();
+          showToast("Updated subtitle.", "success");
+        }
+        input.replaceWith(targetEl);
+        renderBranding();
+      };
+
+      input.addEventListener("blur", commit);
+      input.addEventListener("keydown", e => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          commit();
+        } else if (e.key === "Escape") {
+          committed = true;
+          input.replaceWith(targetEl);
+          renderBranding();
+        }
+      });
+
+      targetEl.replaceWith(input);
+      input.focus();
+      input.select();
+    }
+
+    function startInlineProjectFieldEdit(el, projectId, field) {
+      const project = state.projects.find(p => p.id === projectId);
+      if (!project) return;
+
+      const input = document.createElement("input");
+      input.type = "text";
+      input.value = project[field] || "";
+      if (field === "type") input.setAttribute("list", "project-type-presets");
+      if (field === "lead") input.setAttribute("list", "project-leads-presets");
+      input.className = "px-2 py-1 text-xs sm:text-sm font-medium text-slate-900 bg-white border border-indigo-400 rounded-lg outline-none shadow-xs w-full max-w-[220px]";
+
+      populateModalDatalists();
+
+      let committed = false;
+      const commit = () => {
+        if (committed) return;
+        committed = true;
+        const newVal = input.value.trim();
+        if (newVal && newVal !== project[field]) {
+          project[field] = newVal;
+          project.updatedAt = formatTimestamp(new Date());
+          if (field === "type" && !state.projectTypes.includes(newVal)) {
+            state.projectTypes.push(newVal);
+          }
+          saveStateToStorage();
+          const labelMap = { name: "Project name", lead: "Person in charge", type: "Project type" };
+          showToast(`${labelMap[field] || "Field"} updated.`, "success");
+        }
+        renderAll();
+      };
+
+      input.addEventListener("blur", commit);
+      input.addEventListener("keydown", e => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          commit();
+        } else if (e.key === "Escape") {
+          committed = true;
+          renderProjectsList();
+        }
+      });
+
+      el.replaceWith(input);
+      input.focus();
+      input.select();
+    }
+
+    /**
+     * =====================================================================
      * CRUD & INTERACTIVE HANDLERS
      * =====================================================================
      */
+    function populateModalDatalists() {
+      const typesDatalist = document.getElementById("project-type-presets");
+      if (typesDatalist) {
+        const allTypes = Array.from(
+          new Set([...state.projectTypes, ...state.projects.map(p => p.type.trim()).filter(Boolean)])
+        ).sort();
+        typesDatalist.innerHTML = allTypes.map(t => `<option value="${escapeHtml(t)}"></option>`).join("");
+      }
+
+      const leadsDatalist = document.getElementById("project-leads-presets");
+      if (leadsDatalist) {
+        const allLeads = Array.from(
+          new Set(state.projects.map(p => p.lead.trim()).filter(Boolean))
+        ).sort();
+        leadsDatalist.innerHTML = allLeads.map(l => `<option value="${escapeHtml(l)}"></option>`).join("");
+      }
+    }
+
     function openProjectModal(projectId = null) {
-      const modal = document.getElementById("project-modal");
       const title = document.getElementById("project-modal-title");
       const libSelect = document.getElementById("project-library");
+
+      populateModalDatalists();
 
       // Populate library dropdown
       libSelect.innerHTML = "";
@@ -1257,6 +1597,10 @@
       const timestamp = formatTimestamp(new Date());
 
       if (!name || !libraryId || !type || !lead) return;
+
+      if (!state.projectTypes.includes(type)) {
+        state.projectTypes.push(type);
+      }
 
       if (id) {
         const idx = state.projects.findIndex(p => p.id === id);
@@ -1327,24 +1671,151 @@
 
     /**
      * =====================================================================
-     * SETTINGS (RENAME 4 LIBRARIES & PASSWORD)
+     * SETTINGS (RENAME NETWORK, 4 LIBRARIES, TYPES, LEADS & PASSWORD)
      * =====================================================================
      */
+    let settingsDraftTypes = [];
+
     function openSettingsModal() {
+      document.getElementById("settings-app-title").value = state.appTitle;
+      document.getElementById("settings-app-subtitle").value = state.appSubtitle;
+
       state.libraries.forEach((lib, idx) => {
         document.getElementById(`lib-name-${idx}`).value = lib.name;
       });
+
+      // Populate editable project types list (tracking original name for bulk-rename)
+      const combinedTypes = Array.from(
+        new Set([...state.projectTypes, ...state.projects.map(p => p.type.trim()).filter(Boolean)])
+      );
+      settingsDraftTypes = combinedTypes.map(name => ({ original: name, current: name }));
+      renderSettingsTypesList();
+
+      // Populate editable unique leads list for bulk renaming
+      const uniqueLeads = Array.from(
+        new Set(state.projects.map(p => p.lead.trim()).filter(Boolean))
+      ).sort();
+      renderSettingsLeadsList(uniqueLeads);
+
       document.getElementById("new-password-input").value = "";
+      document.getElementById("new-project-type-input").value = "";
       showModal("settings-modal");
+    }
+
+    function renderSettingsTypesList() {
+      const container = document.getElementById("settings-types-list");
+      container.innerHTML = "";
+
+      settingsDraftTypes.forEach((item, index) => {
+        const row = document.createElement("div");
+        row.className = "flex items-center gap-2";
+        row.innerHTML = `
+          <input
+            type="text"
+            value="${escapeHtml(item.current)}"
+            data-settings-type-idx="${index}"
+            class="flex-1 px-3 py-1.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
+          />
+          <button
+            type="button"
+            data-remove-settings-type="${index}"
+            title="Remove category"
+            class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        `;
+        row.querySelector("input").addEventListener("input", e => {
+          settingsDraftTypes[index].current = e.target.value;
+        });
+        row.querySelector("button").addEventListener("click", () => {
+          settingsDraftTypes.splice(index, 1);
+          renderSettingsTypesList();
+        });
+        container.appendChild(row);
+      });
+    }
+
+    function renderSettingsLeadsList(uniqueLeads) {
+      const container = document.getElementById("settings-leads-list");
+      container.innerHTML = "";
+
+      if (uniqueLeads.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-400 col-span-2">No people assigned yet.</p>`;
+        return;
+      }
+
+      uniqueLeads.forEach(leadName => {
+        const wrapper = document.createElement("div");
+        wrapper.innerHTML = `
+          <input
+            type="text"
+            value="${escapeHtml(leadName)}"
+            data-original-lead="${escapeHtml(leadName)}"
+            class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
+          />
+        `;
+        container.appendChild(wrapper);
+      });
     }
 
     function handleSaveSettings(e) {
       e.preventDefault();
+
+      // 1. Update Network Title & Subtitle
+      const newTitle = document.getElementById("settings-app-title").value.trim();
+      const newSubtitle = document.getElementById("settings-app-subtitle").value.trim();
+      if (newTitle) state.appTitle = newTitle;
+      state.appSubtitle = newSubtitle;
+
+      // 2. Update 4 Library Names
       state.libraries.forEach((lib, idx) => {
         const val = document.getElementById(`lib-name-${idx}`).value.trim();
         if (val) lib.name = val;
       });
 
+      // 3. Update Project Types & cascade renames to existing projects
+      const typeRenameMap = {};
+      const updatedTypes = [];
+      settingsDraftTypes.forEach(item => {
+        const trimmed = item.current.trim();
+        if (!trimmed) return;
+        updatedTypes.push(trimmed);
+        if (item.original && item.original !== trimmed) {
+          typeRenameMap[item.original] = trimmed;
+        }
+      });
+      state.projectTypes = Array.from(new Set(updatedTypes));
+      if (Object.keys(typeRenameMap).length > 0) {
+        state.projects.forEach(p => {
+          if (typeRenameMap[p.type]) {
+            p.type = typeRenameMap[p.type];
+          }
+        });
+      }
+
+      // 4. Bulk-rename People in Charge across assigned projects
+      const leadInputs = document.querySelectorAll("[data-original-lead]");
+      const leadRenameMap = {};
+      leadInputs.forEach(inp => {
+        const orig = inp.getAttribute("data-original-lead");
+        const next = inp.value.trim();
+        if (orig && next && orig !== next) {
+          leadRenameMap[orig] = next;
+        }
+      });
+      if (Object.keys(leadRenameMap).length > 0) {
+        state.projects.forEach(p => {
+          if (leadRenameMap[p.lead]) {
+            p.lead = leadRenameMap[p.lead];
+          }
+        });
+      }
+
+      // 5. Update Password if provided
       const newPass = document.getElementById("new-password-input").value.trim();
       if (newPass) {
         state.customPassword = newPass;
@@ -1353,11 +1824,14 @@
       saveStateToStorage();
       hideModal("settings-modal");
       renderAll();
-      showToast("Settings saved successfully.", "success");
+      showToast("All names & settings saved.", "success");
     }
 
     function restoreDemoData() {
+      state.appTitle = DEFAULT_BRANDING.title;
+      state.appSubtitle = DEFAULT_BRANDING.subtitle;
       state.libraries = JSON.parse(JSON.stringify(DEFAULT_LIBRARIES));
+      state.projectTypes = [...DEFAULT_PROJECT_TYPES];
       state.projects = JSON.parse(JSON.stringify(SAMPLE_PROJECTS));
       state.selectedLibraryId = "ALL";
       state.searchQuery = "";
@@ -1381,7 +1855,10 @@
     function getExportPayloadString() {
       return JSON.stringify(
         {
+          appTitle: state.appTitle,
+          appSubtitle: state.appSubtitle,
           libraries: state.libraries,
+          projectTypes: state.projectTypes,
           projects: state.projects,
           updatedAt: new Date().toISOString()
         },
@@ -1427,8 +1904,17 @@
         if (!parsed || !Array.isArray(parsed.projects)) {
           throw new Error("Invalid format: missing 'projects' array.");
         }
+        if (typeof parsed.appTitle === "string" && parsed.appTitle.trim()) {
+          state.appTitle = parsed.appTitle.trim();
+        }
+        if (typeof parsed.appSubtitle === "string") {
+          state.appSubtitle = parsed.appSubtitle.trim();
+        }
         if (Array.isArray(parsed.libraries) && parsed.libraries.length === 4) {
           state.libraries = parsed.libraries;
+        }
+        if (Array.isArray(parsed.projectTypes) && parsed.projectTypes.length > 0) {
+          state.projectTypes = parsed.projectTypes;
         }
         state.projects = parsed.projects;
         saveStateToStorage();
@@ -1446,7 +1932,7 @@
      * =====================================================================
      */
     function bindEvents() {
-      // Login
+      // Login & password visibility toggle
       document.getElementById("login-form").addEventListener("submit", handleLogin);
       document.getElementById("logout-btn").addEventListener("click", handleLogout);
 
@@ -1455,7 +1941,12 @@
         input.type = input.type === "password" ? "text" : "password";
       });
 
-      // Filters & Search
+      // Inline Branding Edit
+      document.getElementById("app-title-display").addEventListener("click", () => startInlineBrandingEdit("title"));
+      document.getElementById("edit-app-title-btn").addEventListener("click", () => startInlineBrandingEdit("title"));
+      document.getElementById("app-subtitle-display").addEventListener("click", () => startInlineBrandingEdit("subtitle"));
+
+      // Search & Filters
       document.getElementById("search-input").addEventListener("input", e => {
         state.searchQuery = e.target.value;
         renderProjectsList();
@@ -1491,6 +1982,18 @@
       document.getElementById("settings-form").addEventListener("submit", handleSaveSettings);
       document.getElementById("restore-demo-data-btn").addEventListener("click", restoreDemoData);
 
+      document.getElementById("add-project-type-btn").addEventListener("click", () => {
+        const input = document.getElementById("new-project-type-input");
+        const val = input.value.trim();
+        if (!val) return;
+        if (!settingsDraftTypes.some(t => t.current.toLowerCase() === val.toLowerCase())) {
+          settingsDraftTypes.push({ original: null, current: val });
+          renderSettingsTypesList();
+        }
+        input.value = "";
+        input.focus();
+      });
+
       document.getElementById("open-sync-modal-btn").addEventListener("click", () => {
         document.getElementById("paste-json-input").value = "";
         showModal("sync-modal");
@@ -1524,6 +2027,23 @@
         const closeBtn = e.target.closest("[data-close-modal]");
         if (closeBtn) {
           hideModal(closeBtn.getAttribute("data-close-modal"));
+          return;
+        }
+
+        const inlineLibBtn = e.target.closest("[data-inline-rename-lib]");
+        if (inlineLibBtn) {
+          e.stopPropagation();
+          startInlineLibraryRename(inlineLibBtn.getAttribute("data-inline-rename-lib"));
+          return;
+        }
+
+        const inlineFieldEl = e.target.closest("[data-inline-edit-field]");
+        if (inlineFieldEl) {
+          startInlineProjectFieldEdit(
+            inlineFieldEl,
+            inlineFieldEl.getAttribute("data-project-id"),
+            inlineFieldEl.getAttribute("data-inline-edit-field")
+          );
           return;
         }
 
