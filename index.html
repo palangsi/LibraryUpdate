@@ -1,0 +1,1629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Library Network Project Tracker</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- =====================================================================
+       TOAST NOTIFICATION BANNER (Replaces alert/confirm)
+       ===================================================================== -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- =====================================================================
+       1. PASSWORD PROTECTION / LOGIN OVERLAY
+       ===================================================================== -->
+  <div id="login-screen" class="fixed inset-0 z-40 bg-slate-900/95 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-indigo-600 px-6 py-8 text-center text-white">
+        <div class="mx-auto w-14 h-14 bg-white/15 rounded-2xl flex items-center justify-center mb-4 backdrop-blur-md">
+          <!-- Lock Icon -->
+          <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+        </div>
+        <h1 class="text-2xl font-bold tracking-tight">Library Project Portal</h1>
+        <p class="text-indigo-100 text-sm mt-1">Authorized Staff Access Only</p>
+      </div>
+
+      <form id="login-form" class="p-6 sm:p-8 space-y-5">
+        <div>
+          <label for="password-input" class="block text-sm font-medium text-slate-700 mb-1.5">Access Password</label>
+          <div class="relative">
+            <input
+              type="password"
+              id="password-input"
+              required
+              placeholder="Enter team password..."
+              class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition text-slate-900 pr-12"
+            />
+            <button
+              type="button"
+              id="toggle-password-visibility"
+              aria-label="Toggle password visibility"
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1.5 rounded-lg"
+            >
+              <svg id="eye-icon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </button>
+          </div>
+          <p id="login-error" class="text-rose-600 text-xs font-medium mt-2 hidden">
+            Incorrect password. Please try again.
+          </p>
+        </div>
+
+        <button
+          type="submit"
+          class="w-full bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-semibold py-3 px-4 rounded-xl shadow-sm transition flex items-center justify-center gap-2"
+        >
+          <span>Unlock Dashboard</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M5 12h14M12 5l7 7-7 7"></path>
+          </svg>
+        </button>
+
+        <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 text-xs text-slate-600 space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="font-semibold text-slate-700">Default Demo Password:</span>
+            <code class="bg-white px-2 py-0.5 rounded border border-slate-200 font-mono text-indigo-600 font-semibold select-all">library2026</code>
+          </div>
+          <p class="text-slate-500 leading-relaxed">
+            You can update the team password anytime inside <strong>Settings</strong> or by editing <code class="font-mono text-slate-700">DEFAULT_PASSWORD_HASH</code> in <code class="font-mono text-slate-700">index.html</code> before pushing to GitHub Pages.
+          </p>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       2. MAIN APPLICATION DASHBOARD (Hidden until authenticated)
+       ===================================================================== -->
+  <div id="app-shell" class="hidden flex-1 flex flex-col">
+
+    <!-- Top Navigation Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        <!-- Brand -->
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 bg-indigo-600 rounded-xl flex items-center justify-center text-white shadow-sm shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Library Network Tracker</h1>
+            <p class="text-xs text-slate-500 hidden sm:block">4-Branch Project & Initiative Coordinator</p>
+          </div>
+        </div>
+
+        <!-- Global Actions -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <!-- GitHub Sync / Export / Import Dropdown or Button -->
+          <button
+            type="button"
+            id="open-sync-modal-btn"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition"
+            title="Export or Import JSON for GitHub Pages"
+          >
+            <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+            <span class="hidden md:inline">GitHub Sync / JSON</span>
+            <span class="md:hidden">Sync</span>
+          </button>
+
+          <!-- Settings (Rename Libraries / Change Password) -->
+          <button
+            type="button"
+            id="open-settings-btn"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition"
+            title="Configure Libraries & Password"
+          >
+            <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+            <span class="hidden sm:inline">Settings</span>
+          </button>
+
+          <!-- Logout -->
+          <button
+            type="button"
+            id="logout-btn"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-rose-600 hover:bg-rose-50 transition"
+            title="Lock Dashboard"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+              <polyline points="16 17 21 12 16 7"></polyline>
+              <line x1="21" y1="12" x2="9" y2="12"></line>
+            </svg>
+            <span class="hidden sm:inline">Logout</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+      <!-- Summary Metrics Bar -->
+      <section aria-label="Project Summary Metrics" class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Total Projects</p>
+            <p id="stat-total" class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">0</p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+            </svg>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">In Progress</p>
+            <p id="stat-in-progress" class="text-2xl sm:text-3xl font-bold text-emerald-600 mt-1">0</p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+            </svg>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Suspended</p>
+            <p id="stat-suspended" class="text-2xl sm:text-3xl font-bold text-amber-600 mt-1">0</p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="10" y1="15" x2="10" y2="9"></line>
+              <line x1="14" y1="15" x2="14" y2="9"></line>
+            </svg>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Active Leads</p>
+            <p id="stat-leads" class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">0</p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4 Libraries Selector Cards / Tabs -->
+      <section aria-label="Library Filter Tabs" class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-semibold text-slate-700 uppercase tracking-wider">Filter by Library Branch</h2>
+          <button
+            type="button"
+            id="quick-rename-btn"
+            class="text-xs font-medium text-indigo-600 hover:text-indigo-700 hover:underline"
+          >
+            Edit Library Names
+          </button>
+        </div>
+        <div id="library-tabs-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </section>
+
+      <!-- Controls Bar: Search, Type Filter, Status Filter & Add Project Button -->
+      <section class="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-sm flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
+        <div class="flex flex-col sm:flex-row gap-3 flex-1">
+          <!-- Search Input -->
+          <div class="relative flex-1">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              type="text"
+              id="search-input"
+              placeholder="Search project, lead, type, or notes..."
+              class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none"
+            />
+          </div>
+
+          <!-- Project Type Filter -->
+          <select
+            id="type-filter"
+            aria-label="Filter by Project Type"
+            class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white text-slate-700 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none"
+          >
+            <option value="ALL">All Project Types</option>
+          </select>
+
+          <!-- Status Filter -->
+          <select
+            id="status-filter"
+            aria-label="Filter by Status"
+            class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white text-slate-700 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none"
+          >
+            <option value="ALL">All Statuses</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Suspended">Suspended</option>
+          </select>
+        </div>
+
+        <!-- Add Project CTA -->
+        <button
+          type="button"
+          id="open-add-modal-btn"
+          class="bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-semibold text-sm px-5 py-2.5 rounded-xl shadow-sm transition inline-flex items-center justify-center gap-2 shrink-0"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>New Project</span>
+        </button>
+      </section>
+
+      <!-- Projects Table (Desktop) & Cards (Mobile) -->
+      <section aria-label="Projects List" class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+        <!-- Table Header Info -->
+        <div class="px-5 py-3.5 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2">
+          <p class="text-xs font-medium text-slate-600">
+            Showing <span id="visible-count" class="font-bold text-slate-900">0</span> projects
+          </p>
+          <p class="text-xs text-slate-500">
+            Tip: Click a status badge to toggle <span class="text-emerald-700 font-medium">In Progress</span> / <span class="text-amber-700 font-medium">Suspended</span>
+          </p>
+        </div>
+
+        <!-- Desktop Table View -->
+        <div class="hidden md:block overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider bg-slate-50/40">
+                <th class="py-3.5 px-5">Project Name</th>
+                <th class="py-3.5 px-4">Library</th>
+                <th class="py-3.5 px-4">Project Type</th>
+                <th class="py-3.5 px-4">Person in Charge</th>
+                <th class="py-3.5 px-4">Status</th>
+                <th class="py-3.5 px-4">Last Updated</th>
+                <th class="py-3.5 px-5 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="projects-table-body" class="divide-y divide-slate-200 text-sm">
+              <!-- Rows injected dynamically -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Mobile Card View -->
+        <div id="projects-mobile-list" class="md:hidden divide-y divide-slate-200">
+          <!-- Cards injected dynamically -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="empty-state" class="hidden py-14 px-4 text-center">
+          <div class="mx-auto w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mb-3">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </div>
+          <h3 class="text-base font-semibold text-slate-900">No matching projects found</h3>
+          <p class="text-sm text-slate-500 mt-1 max-w-sm mx-auto">
+            Try clearing your search filters or add a new project for this library branch.
+          </p>
+          <button
+            type="button"
+            id="reset-filters-btn"
+            class="mt-4 px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition"
+          >
+            Reset Filters
+          </button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 px-4 sm:px-6 lg:px-8 mt-auto">
+      <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+        <p>Library Network Project Tracker &bull; Hosted on GitHub Pages</p>
+        <p>Changes save automatically in your browser. Use <strong>GitHub Sync / JSON</strong> to share updates with your team.</p>
+      </div>
+    </footer>
+  </div>
+
+  <!-- =====================================================================
+       3. ADD / EDIT PROJECT MODAL
+       ===================================================================== -->
+  <div id="project-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white w-full max-w-lg rounded-2xl shadow-xl border border-slate-200 overflow-hidden my-8">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h3 id="project-modal-title" class="text-lg font-bold text-slate-900">Add New Project</h3>
+        <button type="button" data-close-modal="project-modal" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <form id="project-form" class="p-6 space-y-4">
+        <input type="hidden" id="project-id" />
+
+        <!-- Project Name -->
+        <div>
+          <label for="project-name" class="block text-sm font-medium text-slate-700 mb-1">Project Name <span class="text-rose-500">*</span></label>
+          <input
+            type="text"
+            id="project-name"
+            required
+            placeholder="e.g., Local History Archive Digitization"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none"
+          />
+        </div>
+
+        <!-- Library & Status Row -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="project-library" class="block text-sm font-medium text-slate-700 mb-1">Library Branch <span class="text-rose-500">*</span></label>
+            <select
+              id="project-library"
+              required
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none"
+            >
+              <!-- Options populated via JS -->
+            </select>
+          </div>
+
+          <div>
+            <label for="project-status" class="block text-sm font-medium text-slate-700 mb-1">Status <span class="text-rose-500">*</span></label>
+            <select
+              id="project-status"
+              required
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none"
+            >
+              <option value="In Progress">In Progress</option>
+              <option value="Suspended">Suspended</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Project Type (Preset + Custom Input) -->
+        <div>
+          <label for="project-type" class="block text-sm font-medium text-slate-700 mb-1">Project Type <span class="text-rose-500">*</span></label>
+          <input
+            type="text"
+            id="project-type"
+            list="project-type-presets"
+            required
+            placeholder="Select a category or type a custom one..."
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none"
+          />
+          <datalist id="project-type-presets">
+            <option value="Cataloging & Digitization"></option>
+            <option value="Community Outreach"></option>
+            <option value="Facility Renovation"></option>
+            <option value="Collection Development"></option>
+            <option value="IT & Digital Services"></option>
+            <option value="Youth Programs"></option>
+          </datalist>
+        </div>
+
+        <!-- Person in Charge -->
+        <div>
+          <label for="project-lead" class="block text-sm font-medium text-slate-700 mb-1">Person in Charge <span class="text-rose-500">*</span></label>
+          <input
+            type="text"
+            id="project-lead"
+            required
+            placeholder="e.g., Sarah Jenkins"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none"
+          />
+        </div>
+
+        <!-- Notes -->
+        <div>
+          <label for="project-notes" class="block text-sm font-medium text-slate-700 mb-1">Progress Notes / Suspension Reason</label>
+          <textarea
+            id="project-notes"
+            rows="3"
+            placeholder="Optional context, milestones, or reason if suspended..."
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none resize-none"
+          ></textarea>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-3 border-t border-slate-100">
+          <button
+            type="button"
+            data-close-modal="project-modal"
+            class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-100 transition"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition"
+          >
+            Save Project
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       4. DELETE CONFIRMATION MODAL (Custom UI, no window.confirm)
+       ===================================================================== -->
+  <div id="delete-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-xl border border-slate-200 p-6 space-y-4">
+      <div class="flex items-start gap-3.5">
+        <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+          </svg>
+        </div>
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Delete Project?</h3>
+          <p class="text-sm text-slate-600 mt-1">
+            Are you sure you want to remove <strong id="delete-project-name" class="text-slate-900"></strong>? This action cannot be undone.
+          </p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-3 pt-2">
+        <button
+          type="button"
+          data-close-modal="delete-modal"
+          class="px-4 py-2 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-100 transition"
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          id="confirm-delete-btn"
+          class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition"
+        >
+          Delete Project
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       5. SETTINGS MODAL (Rename 4 Libraries & Update Password)
+       ===================================================================== -->
+  <div id="settings-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white w-full max-w-lg rounded-2xl shadow-xl border border-slate-200 overflow-hidden my-8">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h3 class="text-lg font-bold text-slate-900">Portal Settings</h3>
+        <button type="button" data-close-modal="settings-modal" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <form id="settings-form" class="p-6 space-y-6">
+        <!-- 4 Libraries Names -->
+        <div class="space-y-3">
+          <h4 class="text-sm font-semibold text-slate-900">4 Library Branch Names</h4>
+          <p class="text-xs text-slate-500">Customize the names of your 4 libraries. Existing projects will automatically reflect the updated branch names.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Library 1</label>
+              <input type="text" id="lib-name-0" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Library 2</label>
+              <input type="text" id="lib-name-1" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Library 3</label>
+              <input type="text" id="lib-name-2" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Library 4</label>
+              <input type="text" id="lib-name-3" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Password Update -->
+        <div class="space-y-3 pt-4 border-t border-slate-200">
+          <h4 class="text-sm font-semibold text-slate-900">Change Access Password</h4>
+          <p class="text-xs text-slate-500">
+            Leave blank to keep your current password. Note: Updating here saves to this browser and exports in your JSON backup. To change the default password for all new visitors on GitHub Pages, update <code class="font-mono text-slate-700">DEFAULT_PASSWORD</code> in the HTML source code.
+          </p>
+          <input
+            type="text"
+            id="new-password-input"
+            placeholder="Enter new password (optional)..."
+            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
+          />
+        </div>
+
+        <div class="pt-2 flex items-center justify-between gap-3 border-t border-slate-100">
+          <button
+            type="button"
+            id="restore-demo-data-btn"
+            class="text-xs font-medium text-rose-600 hover:underline"
+          >
+            Reset to Sample Data
+          </button>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              data-close-modal="settings-modal"
+              class="px-4 py-2 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-100 transition"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              class="px-5 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition"
+            >
+              Save Settings
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       6. GITHUB PAGES DATA SYNC (EXPORT / IMPORT JSON) MODAL
+       ===================================================================== -->
+  <div id="sync-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white w-full max-w-xl rounded-2xl shadow-xl border border-slate-200 overflow-hidden my-8">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+          <h3 class="text-lg font-bold text-slate-900">GitHub Pages Data Sync</h3>
+        </div>
+        <button type="button" data-close-modal="sync-modal" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-5">
+        <div class="bg-indigo-50/70 border border-indigo-100 rounded-xl p-4 text-xs text-slate-700 space-y-1.5">
+          <p class="font-semibold text-indigo-900">How GitHub Pages Persistence Works:</p>
+          <p class="leading-relaxed">
+            GitHub Pages hosts static files without a backend database. Your edits save automatically to <code class="font-mono bg-white px-1.5 py-0.5 rounded border border-indigo-200">localStorage</code> in your browser. To share updates across all 4 library branches, export or copy <code class="font-mono bg-white px-1.5 py-0.5 rounded border border-indigo-200">projects.json</code> and commit it to your GitHub repository (or share the JSON file with colleagues).
+          </p>
+        </div>
+
+        <!-- Export Actions -->
+        <div class="space-y-2.5">
+          <h4 class="text-sm font-semibold text-slate-900">1. Export / Share Current Data</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button
+              type="button"
+              id="download-json-btn"
+              class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium transition"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span>Download projects.json</span>
+            </button>
+
+            <button
+              type="button"
+              id="copy-json-btn"
+              class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-sm font-medium transition"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              <span>Copy JSON for GitHub</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Import Actions -->
+        <div class="space-y-2.5 pt-3 border-t border-slate-200">
+          <h4 class="text-sm font-semibold text-slate-900">2. Import Data from File or Paste</h4>
+          <div class="flex flex-col gap-3">
+            <label class="flex items-center justify-center gap-2 px-4 py-3 rounded-xl border-2 border-dashed border-slate-300 hover:border-indigo-400 hover:bg-slate-50 cursor-pointer transition text-sm text-slate-600 font-medium">
+              <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+              </svg>
+              <span>Upload <code class="font-mono text-slate-800">projects.json</code> file</span>
+              <input type="file" id="import-json-file" accept=".json,application/json" class="hidden" />
+            </label>
+
+            <div class="space-y-2">
+              <textarea
+                id="paste-json-input"
+                rows="3"
+                placeholder="Or paste raw JSON content here to load..."
+                class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-mono focus:ring-2 focus:ring-indigo-500 outline-none resize-none"
+              ></textarea>
+              <button
+                type="button"
+                id="load-pasted-json-btn"
+                class="w-full px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition"
+              >
+                Load Pasted JSON
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       APPLICATION JAVASCRIPT
+       ===================================================================== -->
+  <script>
+    /**
+     * =====================================================================
+     * CONFIGURATION & DEFAULT DATA
+     * =====================================================================
+     * To change the default login password for your GitHub Pages deployment,
+     * update DEFAULT_PASSWORD below before committing index.html.
+     */
+    const DEFAULT_PASSWORD = "library2026";
+    const STORAGE_KEYS = {
+      AUTH_SESSION: "lib_tracker_authenticated_v1",
+      APP_DATA: "lib_tracker_data_v1"
+    };
+
+    const DEFAULT_LIBRARIES = [
+      { id: "lib-1", name: "Central Library" },
+      { id: "lib-2", name: "North Branch" },
+      { id: "lib-3", name: "East Branch" },
+      { id: "lib-4", name: "West Branch" }
+    ];
+
+    const SAMPLE_PROJECTS = [
+      {
+        id: "proj-101",
+        name: "Municipal Newspaper Microfilm Digitization",
+        libraryId: "lib-1",
+        type: "Cataloging & Digitization",
+        lead: "Elena Rostova",
+        status: "In Progress",
+        notes: "Scanning 1950–1985 editions; 65% indexed and uploaded to public archive.",
+        updatedAt: "2026-12-04 14:20"
+      },
+      {
+        id: "proj-102",
+        name: "Children's Makerspace & Robotics Corner",
+        libraryId: "lib-2",
+        type: "Youth Programs",
+        lead: "Marcus Vance",
+        status: "In Progress",
+        notes: "3D printers installed; staff safety training scheduled for next week.",
+        updatedAt: "2026-12-05 09:45"
+      },
+      {
+        id: "proj-103",
+        name: "HVAC & Quiet Study Wing Acoustic Upgrade",
+        libraryId: "lib-3",
+        type: "Facility Renovation",
+        lead: "David Chen",
+        status: "Suspended",
+        notes: "Temporarily paused awaiting municipal contractor permit renewal.",
+        updatedAt: "2026-11-28 16:10"
+      },
+      {
+        id: "proj-104",
+        name: "Multilingual Senior Digital Literacy Workshops",
+        libraryId: "lib-4",
+        type: "Community Outreach",
+        lead: "Priya Nair",
+        status: "In Progress",
+        notes: "Weekly tablet & e-book borrowing sessions running at full capacity.",
+        updatedAt: "2026-12-06 10:15"
+      },
+      {
+        id: "proj-105",
+        name: "Self-Checkout Kiosk RFID Firmware Rollout",
+        libraryId: "lib-1",
+        type: "IT & Digital Services",
+        lead: "Liam O'Connor",
+        status: "In Progress",
+        notes: "4 of 6 kiosks upgraded; testing contactless library card tap.",
+        updatedAt: "2026-12-03 11:30"
+      },
+      {
+        id: "proj-106",
+        name: "Rare Local Maps Preservation & Framing",
+        libraryId: "lib-2",
+        type: "Collection Development",
+        lead: "Elena Rostova",
+        status: "Suspended",
+        notes: "On hold until acid-free archival storage cases arrive from supplier.",
+        updatedAt: "2026-11-22 15:00"
+      },
+      {
+        id: "proj-107",
+        name: "Mobile Bookmobile Route Expansion",
+        libraryId: "lib-4",
+        type: "Community Outreach",
+        lead: "Hannah Brooks",
+        status: "In Progress",
+        notes: "Added two community center stops on Thursdays.",
+        updatedAt: "2026-12-01 13:50"
+      },
+      {
+        id: "proj-108",
+        name: "Graphic Novel & Manga Collection Audit",
+        libraryId: "lib-3",
+        type: "Collection Development",
+        lead: "Marcus Vance",
+        status: "In Progress",
+        notes: "Weeding damaged volumes and ordering top teen requests.",
+        updatedAt: "2026-12-05 17:05"
+      }
+    ];
+
+    /**
+     * =====================================================================
+     * APPLICATION STATE
+     * =====================================================================
+     */
+    let state = {
+      libraries: JSON.parse(JSON.stringify(DEFAULT_LIBRARIES)),
+      projects: JSON.parse(JSON.stringify(SAMPLE_PROJECTS)),
+      customPassword: null,
+      selectedLibraryId: "ALL",
+      searchQuery: "",
+      selectedType: "ALL",
+      selectedStatus: "ALL",
+      projectToDeleteId: null
+    };
+
+    /**
+     * =====================================================================
+     * INITIALIZATION & STORAGE SYNC
+     * =====================================================================
+     */
+    async function initApp() {
+      loadStateFromStorage();
+      await tryLoadExternalProjectsJson();
+      bindEvents();
+      checkAuthSession();
+    }
+
+    function loadStateFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.APP_DATA);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.libraries) && parsed.libraries.length === 4) {
+            state.libraries = parsed.libraries;
+          }
+          if (Array.isArray(parsed.projects)) {
+            state.projects = parsed.projects;
+          }
+          if (typeof parsed.customPassword === "string" && parsed.customPassword.trim()) {
+            state.customPassword = parsed.customPassword;
+          }
+        }
+      } catch (err) {
+        console.error("Failed to read localStorage:", err);
+      }
+    }
+
+    /**
+     * Optional GitHub Pages auto-seed:
+     * If the user commits a `projects.json` file alongside `index.html` in their GitHub repo
+     * and localStorage has never been initialized yet, fetch and load it automatically.
+     */
+    async function tryLoadExternalProjectsJson() {
+      if (localStorage.getItem(STORAGE_KEYS.APP_DATA)) return;
+      try {
+        const response = await fetch("./projects.json", { cache: "no-store" });
+        if (response.ok) {
+          const data = await response.json();
+          if (Array.isArray(data.projects)) {
+            if (Array.isArray(data.libraries) && data.libraries.length === 4) {
+              state.libraries = data.libraries;
+            }
+            state.projects = data.projects;
+            saveStateToStorage();
+          }
+        }
+      } catch (_) {
+        // No external projects.json present; continue with sample data
+      }
+    }
+
+    function saveStateToStorage() {
+      try {
+        const payload = {
+          libraries: state.libraries,
+          projects: state.projects,
+          customPassword: state.customPassword,
+          exportedAt: new Date().toISOString()
+        };
+        localStorage.setItem(STORAGE_KEYS.APP_DATA, JSON.stringify(payload));
+      } catch (err) {
+        console.error("Failed to save to localStorage:", err);
+        showToast("Warning: Could not save to browser storage.", "error");
+      }
+    }
+
+    /**
+     * =====================================================================
+     * AUTHENTICATION LOGIC
+     * =====================================================================
+     */
+    function getActivePassword() {
+      return state.customPassword || DEFAULT_PASSWORD;
+    }
+
+    function checkAuthSession() {
+      const isAuthenticated = sessionStorage.getItem(STORAGE_KEYS.AUTH_SESSION) === "true";
+      const loginScreen = document.getElementById("login-screen");
+      const appShell = document.getElementById("app-shell");
+
+      if (isAuthenticated) {
+        loginScreen.classList.add("hidden");
+        appShell.classList.remove("hidden");
+        renderAll();
+      } else {
+        loginScreen.classList.remove("hidden");
+        appShell.classList.add("hidden");
+        document.getElementById("password-input").focus();
+      }
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const input = document.getElementById("password-input");
+      const errorEl = document.getElementById("login-error");
+
+      if (input.value === getActivePassword()) {
+        sessionStorage.setItem(STORAGE_KEYS.AUTH_SESSION, "true");
+        input.value = "";
+        errorEl.classList.add("hidden");
+        checkAuthSession();
+        showToast("Welcome back! Dashboard unlocked.", "success");
+      } else {
+        errorEl.classList.remove("hidden");
+        input.focus();
+        input.select();
+      }
+    }
+
+    function handleLogout() {
+      sessionStorage.removeItem(STORAGE_KEYS.AUTH_SESSION);
+      checkAuthSession();
+      showToast("Session locked.", "info");
+    }
+
+    /**
+     * =====================================================================
+     * RENDERING FUNCTIONS
+     * =====================================================================
+     */
+    function renderAll() {
+      renderMetrics();
+      renderLibraryTabs();
+      populateFilterDropdowns();
+      renderProjectsList();
+    }
+
+    function renderMetrics() {
+      const total = state.projects.length;
+      const inProgress = state.projects.filter(p => p.status === "In Progress").length;
+      const suspended = state.projects.filter(p => p.status === "Suspended").length;
+      const uniqueLeads = new Set(
+        state.projects.map(p => p.lead.trim().toLowerCase()).filter(Boolean)
+      ).size;
+
+      document.getElementById("stat-total").textContent = total;
+      document.getElementById("stat-in-progress").textContent = inProgress;
+      document.getElementById("stat-suspended").textContent = suspended;
+      document.getElementById("stat-leads").textContent = uniqueLeads;
+    }
+
+    function renderLibraryTabs() {
+      const container = document.getElementById("library-tabs-container");
+      container.innerHTML = "";
+
+      const tabs = [
+        {
+          id: "ALL",
+          name: "All Libraries",
+          total: state.projects.length,
+          inProgress: state.projects.filter(p => p.status === "In Progress").length,
+          suspended: state.projects.filter(p => p.status === "Suspended").length
+        },
+        ...state.libraries.map(lib => {
+          const libProjects = state.projects.filter(p => p.libraryId === lib.id);
+          return {
+            id: lib.id,
+            name: lib.name,
+            total: libProjects.length,
+            inProgress: libProjects.filter(p => p.status === "In Progress").length,
+            suspended: libProjects.filter(p => p.status === "Suspended").length
+          };
+        })
+      ];
+
+      tabs.forEach(tab => {
+        const isSelected = state.selectedLibraryId === tab.id;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `text-left p-3.5 rounded-2xl border transition flex flex-col justify-between gap-2 ${
+          isSelected
+            ? "bg-indigo-600 text-white border-indigo-600 shadow-md ring-2 ring-indigo-600/20"
+            : "bg-white text-slate-800 border-slate-200/90 hover:border-indigo-300 hover:bg-slate-50/70 shadow-xs"
+        }`;
+
+        btn.innerHTML = `
+          <div class="flex items-center justify-between w-full gap-2">
+            <span class="font-semibold text-sm truncate">${escapeHtml(tab.name)}</span>
+            <span class="text-xs font-bold px-2 py-0.5 rounded-full ${
+              isSelected ? "bg-white/20 text-white" : "bg-slate-100 text-slate-700"
+            }">${tab.total}</span>
+          </div>
+          <div class="flex items-center gap-3 text-xs ${isSelected ? "text-indigo-100" : "text-slate-500"}">
+            <span class="inline-flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full ${isSelected ? "bg-emerald-300" : "bg-emerald-500"}"></span>
+              ${tab.inProgress} Active
+            </span>
+            <span class="inline-flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full ${isSelected ? "bg-amber-300" : "bg-amber-500"}"></span>
+              ${tab.suspended} Paused
+            </span>
+          </div>
+        `;
+
+        btn.addEventListener("click", () => {
+          state.selectedLibraryId = tab.id;
+          renderLibraryTabs();
+          renderProjectsList();
+        });
+
+        container.appendChild(btn);
+      });
+    }
+
+    function populateFilterDropdowns() {
+      const typeFilter = document.getElementById("type-filter");
+      const currentType = state.selectedType;
+
+      const uniqueTypes = Array.from(new Set(state.projects.map(p => p.type.trim()).filter(Boolean))).sort();
+      typeFilter.innerHTML = `<option value="ALL">All Project Types</option>`;
+      uniqueTypes.forEach(type => {
+        const opt = document.createElement("option");
+        opt.value = type;
+        opt.textContent = type;
+        if (type === currentType) opt.selected = true;
+        typeFilter.appendChild(opt);
+      });
+    }
+
+    function getFilteredProjects() {
+      const query = state.searchQuery.trim().toLowerCase();
+
+      return state.projects.filter(project => {
+        if (state.selectedLibraryId !== "ALL" && project.libraryId !== state.selectedLibraryId) {
+          return false;
+        }
+        if (state.selectedType !== "ALL" && project.type !== state.selectedType) {
+          return false;
+        }
+        if (state.selectedStatus !== "ALL" && project.status !== state.selectedStatus) {
+          return false;
+        }
+        if (query) {
+          const libName = getLibraryName(project.libraryId).toLowerCase();
+          const haystack = `${project.name} ${project.lead} ${project.type} ${project.notes || ""} ${libName}`.toLowerCase();
+          if (!haystack.includes(query)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderProjectsList() {
+      const filtered = getFilteredProjects();
+      const tbody = document.getElementById("projects-table-body");
+      const mobileList = document.getElementById("projects-mobile-list");
+      const emptyState = document.getElementById("empty-state");
+      const visibleCountEl = document.getElementById("visible-count");
+
+      visibleCountEl.textContent = filtered.length;
+      tbody.innerHTML = "";
+      mobileList.innerHTML = "";
+
+      if (filtered.length === 0) {
+        emptyState.classList.remove("hidden");
+        return;
+      }
+      emptyState.classList.add("hidden");
+
+      filtered.forEach(project => {
+        const libName = getLibraryName(project.libraryId);
+        const isInProgress = project.status === "In Progress";
+
+        const statusBadgeHtml = isInProgress
+          ? `<button type="button" data-toggle-status="${project.id}" title="Click to mark as Suspended"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition cursor-pointer">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+              In Progress
+            </button>`
+          : `<button type="button" data-toggle-status="${project.id}" title="Click to mark as In Progress"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition cursor-pointer">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+              Suspended
+            </button>`;
+
+        // 1. Desktop Table Row
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-slate-50/90 transition group";
+        tr.innerHTML = `
+          <td class="py-4 px-5 max-w-xs">
+            <div class="font-semibold text-slate-900">${escapeHtml(project.name)}</div>
+            ${project.notes ? `<p class="text-xs text-slate-500 mt-0.5 line-clamp-2">${escapeHtml(project.notes)}</p>` : ""}
+          </td>
+          <td class="py-4 px-4 whitespace-nowrap">
+            <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium bg-indigo-50 text-indigo-700 border border-indigo-100">
+              ${escapeHtml(libName)}
+            </span>
+          </td>
+          <td class="py-4 px-4 whitespace-nowrap text-slate-700 text-xs font-medium">
+            ${escapeHtml(project.type)}
+          </td>
+          <td class="py-4 px-4 whitespace-nowrap">
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-full bg-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center shrink-0">
+                ${getInitials(project.lead)}
+              </span>
+              <span class="text-slate-800 font-medium">${escapeHtml(project.lead)}</span>
+            </div>
+          </td>
+          <td class="py-4 px-4 whitespace-nowrap">
+            ${statusBadgeHtml}
+          </td>
+          <td class="py-4 px-4 whitespace-nowrap text-xs text-slate-500">
+            ${escapeHtml(project.updatedAt || "—")}
+          </td>
+          <td class="py-4 px-5 whitespace-nowrap text-right">
+            <div class="inline-flex items-center gap-1">
+              <button type="button" data-edit-project="${project.id}" title="Edit Project"
+                class="p-2 rounded-lg text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                  <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                </svg>
+              </button>
+              <button type="button" data-delete-project="${project.id}" title="Delete Project"
+                class="p-2 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <polyline points="3 6 5 6 21 6"></polyline>
+                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                </svg>
+              </button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+
+        // 2. Mobile Card Item
+        const card = document.createElement("div");
+        card.className = "p-4 space-y-3";
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <span class="inline-block text-[11px] font-semibold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 mb-1">
+                ${escapeHtml(libName)}
+              </span>
+              <h3 class="font-bold text-slate-900 text-sm leading-snug">${escapeHtml(project.name)}</h3>
+            </div>
+            <div class="shrink-0">
+              ${statusBadgeHtml}
+            </div>
+          </div>
+
+          ${project.notes ? `<p class="text-xs text-slate-600 bg-slate-50 p-2.5 rounded-xl border border-slate-100">${escapeHtml(project.notes)}</p>` : ""}
+
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 pt-1">
+            <div class="space-y-0.5">
+              <div><span class="text-slate-400">Type:</span> <span class="font-medium text-slate-800">${escapeHtml(project.type)}</span></div>
+              <div><span class="text-slate-400">In Charge:</span> <span class="font-medium text-slate-800">${escapeHtml(project.lead)}</span></div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-edit-project="${project.id}"
+                class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 font-medium transition">
+                Edit
+              </button>
+              <button type="button" data-delete-project="${project.id}"
+                class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-700 font-medium transition">
+                Delete
+              </button>
+            </div>
+          </div>
+        `;
+        mobileList.appendChild(card);
+      });
+    }
+
+    /**
+     * =====================================================================
+     * CRUD & INTERACTIVE HANDLERS
+     * =====================================================================
+     */
+    function openProjectModal(projectId = null) {
+      const modal = document.getElementById("project-modal");
+      const title = document.getElementById("project-modal-title");
+      const libSelect = document.getElementById("project-library");
+
+      // Populate library dropdown
+      libSelect.innerHTML = "";
+      state.libraries.forEach(lib => {
+        const opt = document.createElement("option");
+        opt.value = lib.id;
+        opt.textContent = lib.name;
+        libSelect.appendChild(opt);
+      });
+
+      if (projectId) {
+        const project = state.projects.find(p => p.id === projectId);
+        if (!project) return;
+        title.textContent = "Edit Project";
+        document.getElementById("project-id").value = project.id;
+        document.getElementById("project-name").value = project.name;
+        libSelect.value = project.libraryId;
+        document.getElementById("project-status").value = project.status;
+        document.getElementById("project-type").value = project.type;
+        document.getElementById("project-lead").value = project.lead;
+        document.getElementById("project-notes").value = project.notes || "";
+      } else {
+        title.textContent = "Add New Project";
+        document.getElementById("project-form").reset();
+        document.getElementById("project-id").value = "";
+        if (state.selectedLibraryId !== "ALL") {
+          libSelect.value = state.selectedLibraryId;
+        }
+      }
+
+      showModal("project-modal");
+      document.getElementById("project-name").focus();
+    }
+
+    function handleSaveProject(e) {
+      e.preventDefault();
+      const id = document.getElementById("project-id").value;
+      const name = document.getElementById("project-name").value.trim();
+      const libraryId = document.getElementById("project-library").value;
+      const status = document.getElementById("project-status").value;
+      const type = document.getElementById("project-type").value.trim();
+      const lead = document.getElementById("project-lead").value.trim();
+      const notes = document.getElementById("project-notes").value.trim();
+      const timestamp = formatTimestamp(new Date());
+
+      if (!name || !libraryId || !type || !lead) return;
+
+      if (id) {
+        const idx = state.projects.findIndex(p => p.id === id);
+        if (idx !== -1) {
+          state.projects[idx] = {
+            ...state.projects[idx],
+            name,
+            libraryId,
+            status,
+            type,
+            lead,
+            notes,
+            updatedAt: timestamp
+          };
+          showToast("Project updated.", "success");
+        }
+      } else {
+        const newProject = {
+          id: "proj-" + Date.now(),
+          name,
+          libraryId,
+          status,
+          type,
+          lead,
+          notes,
+          updatedAt: timestamp
+        };
+        state.projects.unshift(newProject);
+        showToast("New project added.", "success");
+      }
+
+      saveStateToStorage();
+      hideModal("project-modal");
+      renderAll();
+    }
+
+    function toggleProjectStatus(projectId) {
+      const project = state.projects.find(p => p.id === projectId);
+      if (!project) return;
+
+      project.status = project.status === "In Progress" ? "Suspended" : "In Progress";
+      project.updatedAt = formatTimestamp(new Date());
+
+      saveStateToStorage();
+      renderAll();
+      showToast(`Status changed to "${project.status}".`, "info");
+    }
+
+    function promptDeleteProject(projectId) {
+      const project = state.projects.find(p => p.id === projectId);
+      if (!project) return;
+
+      state.projectToDeleteId = projectId;
+      document.getElementById("delete-project-name").textContent = project.name;
+      showModal("delete-modal");
+    }
+
+    function confirmDeleteProject() {
+      if (!state.projectToDeleteId) return;
+      state.projects = state.projects.filter(p => p.id !== state.projectToDeleteId);
+      state.projectToDeleteId = null;
+
+      saveStateToStorage();
+      hideModal("delete-modal");
+      renderAll();
+      showToast("Project deleted.", "info");
+    }
+
+    /**
+     * =====================================================================
+     * SETTINGS (RENAME 4 LIBRARIES & PASSWORD)
+     * =====================================================================
+     */
+    function openSettingsModal() {
+      state.libraries.forEach((lib, idx) => {
+        document.getElementById(`lib-name-${idx}`).value = lib.name;
+      });
+      document.getElementById("new-password-input").value = "";
+      showModal("settings-modal");
+    }
+
+    function handleSaveSettings(e) {
+      e.preventDefault();
+      state.libraries.forEach((lib, idx) => {
+        const val = document.getElementById(`lib-name-${idx}`).value.trim();
+        if (val) lib.name = val;
+      });
+
+      const newPass = document.getElementById("new-password-input").value.trim();
+      if (newPass) {
+        state.customPassword = newPass;
+      }
+
+      saveStateToStorage();
+      hideModal("settings-modal");
+      renderAll();
+      showToast("Settings saved successfully.", "success");
+    }
+
+    function restoreDemoData() {
+      state.libraries = JSON.parse(JSON.stringify(DEFAULT_LIBRARIES));
+      state.projects = JSON.parse(JSON.stringify(SAMPLE_PROJECTS));
+      state.selectedLibraryId = "ALL";
+      state.searchQuery = "";
+      state.selectedType = "ALL";
+      state.selectedStatus = "ALL";
+
+      document.getElementById("search-input").value = "";
+      document.getElementById("status-filter").value = "ALL";
+
+      saveStateToStorage();
+      hideModal("settings-modal");
+      renderAll();
+      showToast("Sample projects and default 4 libraries restored.", "info");
+    }
+
+    /**
+     * =====================================================================
+     * GITHUB PAGES JSON EXPORT / IMPORT SYNC
+     * =====================================================================
+     */
+    function getExportPayloadString() {
+      return JSON.stringify(
+        {
+          libraries: state.libraries,
+          projects: state.projects,
+          updatedAt: new Date().toISOString()
+        },
+        null,
+        2
+      );
+    }
+
+    function downloadProjectsJson() {
+      const jsonStr = getExportPayloadString();
+      const blob = new Blob([jsonStr], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "projects.json";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Downloaded projects.json", "success");
+    }
+
+    function copyProjectsJsonToClipboard() {
+      const jsonStr = getExportPayloadString();
+      const tempTextArea = document.createElement("textarea");
+      tempTextArea.value = jsonStr;
+      tempTextArea.style.position = "fixed";
+      tempTextArea.style.left = "-9999px";
+      document.body.appendChild(tempTextArea);
+      tempTextArea.select();
+      try {
+        document.execCommand("copy");
+        showToast("JSON copied! Ready to paste into GitHub.", "success");
+      } catch (err) {
+        showToast("Could not copy automatically. Use Download instead.", "error");
+      }
+      document.body.removeChild(tempTextArea);
+    }
+
+    function applyImportedJson(rawJsonText) {
+      try {
+        const parsed = JSON.parse(rawJsonText);
+        if (!parsed || !Array.isArray(parsed.projects)) {
+          throw new Error("Invalid format: missing 'projects' array.");
+        }
+        if (Array.isArray(parsed.libraries) && parsed.libraries.length === 4) {
+          state.libraries = parsed.libraries;
+        }
+        state.projects = parsed.projects;
+        saveStateToStorage();
+        renderAll();
+        hideModal("sync-modal");
+        showToast(`Imported ${state.projects.length} projects successfully.`, "success");
+      } catch (err) {
+        showToast("Import failed: " + err.message, "error");
+      }
+    }
+
+    /**
+     * =====================================================================
+     * EVENT LISTENERS & HELPERS
+     * =====================================================================
+     */
+    function bindEvents() {
+      // Login
+      document.getElementById("login-form").addEventListener("submit", handleLogin);
+      document.getElementById("logout-btn").addEventListener("click", handleLogout);
+
+      document.getElementById("toggle-password-visibility").addEventListener("click", () => {
+        const input = document.getElementById("password-input");
+        input.type = input.type === "password" ? "text" : "password";
+      });
+
+      // Filters & Search
+      document.getElementById("search-input").addEventListener("input", e => {
+        state.searchQuery = e.target.value;
+        renderProjectsList();
+      });
+
+      document.getElementById("type-filter").addEventListener("change", e => {
+        state.selectedType = e.target.value;
+        renderProjectsList();
+      });
+
+      document.getElementById("status-filter").addEventListener("change", e => {
+        state.selectedStatus = e.target.value;
+        renderProjectsList();
+      });
+
+      document.getElementById("reset-filters-btn").addEventListener("click", () => {
+        state.selectedLibraryId = "ALL";
+        state.searchQuery = "";
+        state.selectedType = "ALL";
+        state.selectedStatus = "ALL";
+        document.getElementById("search-input").value = "";
+        document.getElementById("type-filter").value = "ALL";
+        document.getElementById("status-filter").value = "ALL";
+        renderAll();
+      });
+
+      // Modals Open/Close
+      document.getElementById("open-add-modal-btn").addEventListener("click", () => openProjectModal(null));
+      document.getElementById("project-form").addEventListener("submit", handleSaveProject);
+
+      document.getElementById("open-settings-btn").addEventListener("click", openSettingsModal);
+      document.getElementById("quick-rename-btn").addEventListener("click", openSettingsModal);
+      document.getElementById("settings-form").addEventListener("submit", handleSaveSettings);
+      document.getElementById("restore-demo-data-btn").addEventListener("click", restoreDemoData);
+
+      document.getElementById("open-sync-modal-btn").addEventListener("click", () => {
+        document.getElementById("paste-json-input").value = "";
+        showModal("sync-modal");
+      });
+
+      document.getElementById("download-json-btn").addEventListener("click", downloadProjectsJson);
+      document.getElementById("copy-json-btn").addEventListener("click", copyProjectsJsonToClipboard);
+
+      document.getElementById("import-json-file").addEventListener("change", e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => applyImportedJson(ev.target.result);
+        reader.readAsText(file);
+        e.target.value = "";
+      });
+
+      document.getElementById("load-pasted-json-btn").addEventListener("click", () => {
+        const raw = document.getElementById("paste-json-input").value.trim();
+        if (!raw) {
+          showToast("Please paste JSON text first.", "error");
+          return;
+        }
+        applyImportedJson(raw);
+      });
+
+      document.getElementById("confirm-delete-btn").addEventListener("click", confirmDeleteProject);
+
+      // Delegate table & mobile list actions
+      document.addEventListener("click", e => {
+        const closeBtn = e.target.closest("[data-close-modal]");
+        if (closeBtn) {
+          hideModal(closeBtn.getAttribute("data-close-modal"));
+          return;
+        }
+
+        const toggleBtn = e.target.closest("[data-toggle-status]");
+        if (toggleBtn) {
+          toggleProjectStatus(toggleBtn.getAttribute("data-toggle-status"));
+          return;
+        }
+
+        const editBtn = e.target.closest("[data-edit-project]");
+        if (editBtn) {
+          openProjectModal(editBtn.getAttribute("data-edit-project"));
+          return;
+        }
+
+        const deleteBtn = e.target.closest("[data-delete-project]");
+        if (deleteBtn) {
+          promptDeleteProject(deleteBtn.getAttribute("data-delete-project"));
+          return;
+        }
+      });
+
+      // Close modals on Escape key
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape") {
+          ["project-modal", "delete-modal", "settings-modal", "sync-modal"].forEach(hideModal);
+        }
+      });
+    }
+
+    function showModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove("hidden");
+      el.classList.add("flex");
+    }
+
+    function hideModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add("hidden");
+      el.classList.remove("flex");
+    }
+
+    function getLibraryName(libraryId) {
+      const lib = state.libraries.find(l => l.id === libraryId);
+      return lib ? lib.name : "Unknown Branch";
+    }
+
+    function getInitials(name) {
+      return name
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map(part => part[0].toUpperCase())
+        .join("") || "?";
+    }
+
+    function formatTimestamp(date) {
+      const yyyy = date.getFullYear();
+      const mm = String(date.getMonth() + 1).padStart(2, "0");
+      const dd = String(date.getDate()).padStart(2, "0");
+      const hh = String(date.getHours()).padStart(2, "0");
+      const min = String(date.getMinutes()).padStart(2, "0");
+      return `${yyyy}-${mm}-${dd} ${hh}:${min}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+
+      const styles = {
+        success: "bg-emerald-900 text-white border-emerald-700",
+        error: "bg-rose-900 text-white border-rose-700",
+        info: "bg-slate-900 text-white border-slate-700"
+      };
+
+      toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl text-xs font-medium shadow-lg border transition-all duration-300 transform translate-y-2 opacity-0 ${styles[type] || styles.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove("translate-y-2", "opacity-0");
+      });
+
+      setTimeout(() => {
+        toast.classList.add("opacity-0", "translate-y-2");
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    // Boot application on window load
+    window.addEventListener("DOMContentLoaded", initApp);
+  </script>
+</body>
+</html>
